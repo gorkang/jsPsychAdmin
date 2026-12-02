@@ -10,7 +10,7 @@
 check_status_participants_protocol <- function(pid = NULL) {
 
   list_credentials = source(here::here(".vault/.credentials"))
-  PASSWORD = list_credentials$value$password
+  PASSWORD = list_credentials$value$password_encription
 
   #Load encrypted data
   data_encrypted <- readRDS(here::here(".vault/data_encrypted.rds"))

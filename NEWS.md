@@ -1,4 +1,9 @@
-# jsPsychAdmin 0.3.5.903
+# jsPsychAdmin 0.3.5.904
+
+Major updates
+
+* Changed to a passwordless server (we use public ssh keys). Change machinery to work, leaving a legacy system
+
 
 Minor updates
 

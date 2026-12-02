@@ -149,10 +149,18 @@ CHECK_secrets_OK <- function(path_to_secrets = "../../../", credentials_file = "
 
   cli::cli_alert_info("Checking if Secrets file exists... This can take a while...")
 
+  # Now we are not using a password. Leave this here so a legacy system can connect
+  if (list_credentials$value$password == "" ) {
+    PASS_bit = ""
+  } else {
+    PASS_bit = paste0('sshpass -p ', list_credentials$value$password, ' ')
+  }
+
   SECRET_response =
     suppressWarnings(
       system(
-        paste0('sshpass -p ', list_credentials$value$password, ' ssh ', list_credentials$value$user, '@', list_credentials$value$IP, ' test -e ', list_credentials$value$main_FOLDER, file_to_check, ' && echo 1 || echo 0'),
+        # paste0('sshpass -p ', list_credentials$value$password, ' ssh ', list_credentials$value$user, '@', list_credentials$value$IP, ' test -e ', list_credentials$value$main_FOLDER, file_to_check, ' && echo 1 || echo 0'),
+        paste0(PASS_bit, 'ssh ', list_credentials$value$user, '@', list_credentials$value$IP, ' test -e ', list_credentials$value$main_FOLDER, file_to_check, ' && echo 1 || echo 0'),
         intern = TRUE)
     )
 

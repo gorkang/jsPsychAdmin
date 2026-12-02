@@ -58,11 +58,33 @@ openDBconnection <- function(DB_credentials, Driver = "MySQL ODBC 8.4 Unicode Dr
 
 check_start_ssh_tunnel <- function(list_credentials) {
 
+  # TODO: This will not work if we need a password.
+  # Now we are not using a password. Leave this here so a legacy system can connect
+  # if (list_credentials$value$password == "" ) {
+  #   # TODO: Here we need the output of sshpass. Not sure how to het it without...
+  #   # PASS_bit = ""
+  #   PASS_bit = paste0('sshpass -p ', "FAKE_PASSWORD", ' ')
+  # } else {
+  #   PASS_bit = paste0('sshpass -p ', list_credentials$value$password, ' ')
+  # }
+
 
   start_ssh_tunnel <- function(list_credentials) {
 
     ssh_cscn <- function(list_credentials) {
-      system(paste0("sshpass -p ", list_credentials$value$password, " ssh -tt -o StrictHostKeyChecking=no ", list_credentials$value$user, "@", list_credentials$value$IP, " -L 3308:127.0.0.1:3306"))
+      # system(paste0("sshpass -p ", list_credentials$value$password, " ssh -tt -o StrictHostKeyChecking=no ", list_credentials$value$user, "@", list_credentials$value$IP, " -L 3308:127.0.0.1:3306"))
+      # system(paste0(PASS_bit, "ssh -tt -o StrictHostKeyChecking=no ", list_credentials$value$user, "@", list_credentials$value$IP, " -L 3308:127.0.0.1:3306"))
+      system2(
+        command = "ssh",
+        args = c(
+          "-tt",
+          "-o", "StrictHostKeyChecking=no",
+          paste0(list_credentials$value$user, "@", list_credentials$value$IP),
+          "-L", "3308:127.0.0.1:3306"
+        ),
+        stdout = "",
+        stderr = ""
+      )
     }
 
     ssh_tunnel =  callr::r_bg(func = ssh_cscn, args = list(list_credentials))
@@ -284,20 +306,31 @@ delete_MySQL_tables_pid <- function(pid) {
 
 backup_MySQL_DB <- function() {
 
+  # targets::tar_source()
   list_credentials = source(here::here(".vault/.credentials"))
 
   DB_credentials = decrypt_data(key_public = readLines(here::here(".vault/data_public_key.txt")),
                                 data_encrypted = here::here(".vault/data_encrypted.rds"),
-                                mysupersecretpassword = list_credentials$value$password)
+                                mysupersecretpassword = list_credentials$value$password_encription)
 
-  output_file = paste0('apps/uai-cscn/DB_dumps/', Sys.Date(), '_backupDB.sql.gz')
+
+  output_file = paste0(paste0(DB_credentials$value$main_FOLDER, "../", "../", "../DB_dumps/"), Sys.Date(), '_backupDB.sql.gz')
+  # output_file = paste0('uai-cscn-protocolos/DB_dumps/', Sys.Date(), '_backupDB.sql.gz')
 
   prepare_backup_command <- function(DB_credentials, output_file) {
 
-    # Prepare commands
-    Connect_command = paste0("sshpass -p ", DB_credentials$value$password, " ssh -tt -o StrictHostKeyChecking=no ", DB_credentials$value$user, "@", DB_credentials$value$IP, " -L 3308:127.0.0.1:3306")
+    # Now we are not using a password. Leave this here so a legacy system can connect
+    if (DB_credentials$value$password == "" ) {
+      PASS_bit = ""
+    } else {
+      PASS_bit = paste0('sshpass -p ', DB_credentials$value$password, ' ')
+    }
 
-    DB_command = paste0('mysqldump  --host=localhost --default-character-set=utf8 --user=', DB_credentials$value$UID, ' --password=', DB_credentials$value$PWD, '  --no-tablespaces --protocol=tcp --single-transaction=TRUE --routines --events "db001_cscn" | gzip -9 > ', output_file)
+    # Prepare commands
+    # Connect_command = paste0("sshpass -p ", DB_credentials$value$password, " ssh -tt -o StrictHostKeyChecking=no ", DB_credentials$value$user, "@", DB_credentials$value$IP, " -L 3308:127.0.0.1:3306")
+    Connect_command = paste0(PASS_bit, "ssh -tt -o StrictHostKeyChecking=no ", DB_credentials$value$user, "@", DB_credentials$value$IP, " -L 3308:127.0.0.1:3306")
+
+    DB_command = paste0('mysqldump  --host=localhost --default-character-set=utf8 --user=', DB_credentials$value$UID, ' --password=', DB_credentials$value$PWD, '  --no-tablespaces --protocol=tcp --single-transaction=TRUE --routines --events "', DB_credentials$value$Database, '" | gzip -9 > ', output_file)
 
 # Connect to server and run backup
 # **These lines need to be completely to the left**
