@@ -191,7 +191,7 @@ cli::cli_h1("BACKUP MySQL")
 # Creates full backup of MySQL DB in user-cscn/apps/uai-cscn/DB_dumps/
 jsPsychAdmin:::backup_MySQL_DB()
 
-# Give it some time to finish the backup
+# Give it some time to finish the backup in the server
 Sys.sleep(30)
 
 # Copy server MySQL backups to local folder
@@ -334,7 +334,7 @@ PIDs =
         cli::cli_h2("Processing data for project {PIDs[.x]}")
 
         # ADD HERE PIDs for all the ongoing protocols
-        if (PIDs[.x] %in% c(54)) {
+        if (PIDs[.x] %in% c(54, 55)) {
 
           run_remote_HelpeR(protocol = PIDs[.x])
 

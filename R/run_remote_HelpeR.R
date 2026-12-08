@@ -1,6 +1,6 @@
 #' run_remote_HelpeR
 #'
-#' @param protocol
+#' @param protocol protocol number
 #'
 #' @returns
 #' @export

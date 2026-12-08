@@ -34,7 +34,8 @@
                                        sequential_parallel = "sequential",
                                        number_of_cores = 1,
                                        big_container = TRUE,
-                                       keep_alive = TRUE, open_VNC = TRUE, screenshot = FALSE,
+                                       keep_alive = TRUE, open_VNC = TRUE,
+                                       screenshot = TRUE,
                                        credentials_folder = here::here(".vault/"))
 
 

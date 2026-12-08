@@ -6,6 +6,9 @@
 \usage{
 run_remote_HelpeR(protocol)
 }
+\arguments{
+\item{protocol}{protocol number}
+}
 \description{
 run_remote_HelpeR
 }
